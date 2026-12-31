@@ -1,5 +1,5 @@
 // ==========================================
-// LÓGICA DEL CATÁLOGO, GALERÍA, CARRITO Y MENÚ MÓVIL - SAM SPORTS
+// LÓGICA DEL CATÁLOGO, GALERÍA, CARRITO, LIGAS Y MENÚ MÓVIL - SAM SPORTS
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -10,12 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
         ? window.supabase.createClient(window.SUPABASE_URL || FALLBACK_URL, window.SUPABASE_ANON_KEY || FALLBACK_KEY)
         : null);
 
-    const CONFIG = window.TIENDA_CONFIG || {
+    const CONFIG = Object.assign({
         nombre: 'SAM SPORTS',
-        whatsapp: '584245861604',
+        whatsapp: '51921602317',
         instagram: 'https://www.instagram.com/samsportsve?jplx=MXNzYzg4OGZsaXBkNQ==',
         bucketImagenes: 'camisas'
-    };
+    }, window.TIENDA_CONFIG || {});
+
+    // Forzar siempre el número de Perú
+    CONFIG.whatsapp = '51921602317';
 
     function normalizarImagenes(raw, fallbackUrl) {
         if (Array.isArray(raw)) {
@@ -85,6 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const gridProductos = document.getElementById('gridProductos');
     const inputBuscar = document.getElementById('inputBuscar');
     const botonesFiltro = document.querySelectorAll('#filtrosCategoria .filtro-btn');
+    const contenedorFiltrosLiga = document.getElementById('filtrosLiga');
+    const botonesLiga = document.querySelectorAll('#filtrosLiga .filtro-btn');
 
     // Carrito
     const btnAbrirCarrito = document.getElementById('btnAbrirCarrito');
@@ -106,11 +111,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let todasLasFranelas = [];
     let categoriaActual = 'Todas';
+    let ligaActual = 'Todas';
     let indiceFotoPorId = {};
     let carrito = JSON.parse(localStorage.getItem('sam_carrito') || '[]');
 
+    function actualizarVisibilidadLigas() {
+        if (!contenedorFiltrosLiga) return;
+        const cat = categoriaActual.toLowerCase();
+        const mostrarLigas = cat === 'todas' || cat === 'clubes';
+
+        contenedorFiltrosLiga.style.display = mostrarLigas ? 'flex' : 'none';
+
+        if (!mostrarLigas && ligaActual !== 'Todas') {
+            ligaActual = 'Todas';
+            botonesLiga.forEach(b => {
+                b.classList.toggle('active', (b.dataset.liga || 'Todas') === 'Todas');
+            });
+        }
+    }
+
     // ==========================================
-    // CONTROL DEL CARRITO (arranca oculto SIN animación/sombra al cargar)
+    // CONTROL DEL CARRITO
     // ==========================================
     function aplicarEstilosBaseCarrito() {
         if (carritoBackdrop) {
@@ -416,11 +437,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const filtradas = todasLasFranelas.filter(item => {
             const coincideCat = categoriaActual === 'Todas' || (item.categoria || '').toLowerCase() === categoriaActual.toLowerCase();
+            const ligaItem = (item.liga || 'Otras ligas').toLowerCase();
+            const coincideLiga = ligaActual === 'Todas' || ligaItem === ligaActual.toLowerCase();
             const coincideTxt = !texto ||
                 (item.nombre || '').toLowerCase().includes(texto) ||
                 (item.categoria || '').toLowerCase().includes(texto) ||
+                (item.liga || '').toLowerCase().includes(texto) ||
                 (item.version || '').toLowerCase().includes(texto);
-            return coincideCat && coincideTxt;
+            return coincideCat && coincideLiga && coincideTxt;
         });
 
         if (filtradas.length === 0) {
@@ -455,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${!enStock ? '<span class="badge-agotado">Agotada</span>' : ''}
                     </div>
                     <div class="producto-info" style="padding:16px; display:flex; flex-direction:column; gap:6px;">
-                        <span class="producto-cat" style="font-size:0.75rem; text-transform:uppercase; color:#38bdf8; font-weight:600;">${item.categoria || ''}</span>
+                        <span class="producto-cat" style="font-size:0.75rem; text-transform:uppercase; color:#38bdf8; font-weight:600;">${item.categoria || ''}${item.liga ? ` · ${item.liga}` : ''}</span>
                         <h3 style="font-size:1.05rem; color:#f9fafb; margin:0;">${item.nombre}</h3>
                         <p class="producto-precio" style="font-size:1.15rem; font-weight:700; color:#fff; margin:2px 0;">$${precio} USD</p>
                         ${tallas.length > 0 ? `<p class="producto-tallas" style="font-size:0.85rem; color:#9ca3af; margin-bottom:8px;">Tallas: ${tallas.join(' · ')}</p>` : ''}
@@ -473,6 +497,16 @@ document.addEventListener('DOMContentLoaded', () => {
             botonesFiltro.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             categoriaActual = btn.dataset.categoria || btn.textContent.trim();
+            actualizarVisibilidadLigas();
+            renderizarFranelas();
+        });
+    });
+
+   botonesLiga.forEach(btn => {
+        btn.addEventListener('click', () => {
+            botonesLiga.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            ligaActual = btn.dataset.liga || 'Todas';
             renderizarFranelas();
         });
     });
@@ -481,6 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inputBuscar.addEventListener('input', renderizarFranelas);
     }
 
+    actualizarVisibilidadLigas();
     renderizarCarrito();
     cargarCatalogo();
 });

@@ -322,6 +322,10 @@ body {
     gap: 10px;
 }
 
+.filtros-liga {
+    margin-bottom: 20px;
+}
+
 .filtro-btn {
     background: var(--bg-card);
     color: var(--text-muted);
@@ -726,5 +730,33 @@ body {
 
     .hero-btns {
         justify-content: center;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .filtros,
+    .filtros-liga {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .filtros::-webkit-scrollbar,
+    .filtros-liga::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filtro-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 }

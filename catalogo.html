@@ -8,9 +8,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=7"></head>
+    <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
 <body>
 
+    <!-- NAVBAR -->
     <header class="navbar">
         <div class="container nav-content">
             <a href="index.html" class="logo">
@@ -33,10 +35,11 @@
         </div>
     </header>
 
+    <!-- CATÁLOGO -->
     <main class="catalogo">
         <div class="container">
             <div class="section-header">
-                <h2>CATÁLOGO EXCLUSIVO</h2>
+                <h2>CATÁLOGO COMPLETO</h2>
                 <div class="filtros" id="filtrosCategoria">
                     <button type="button" class="filtro-btn active" data-categoria="Todas">Todas</button>
                     <button type="button" class="filtro-btn" data-categoria="Clubes">Clubes</button>
@@ -46,23 +49,38 @@
                 </div>
             </div>
 
-            <div class="buscador-box buscador-catalogo">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="inputBuscar" placeholder="Buscar equipo, selección o versión...">
+            <!-- FILTRO POR LIGAS -->
+<div class="filtros filtros-liga" id="filtrosLiga">
+                    <button type="button" class="filtro-btn active" data-liga="Todas">Todas las ligas</button>
+                <button type="button" class="filtro-btn" data-liga="LaLiga">LaLiga</button>
+                <button type="button" class="filtro-btn" data-liga="Premier League">Premier League</button>
+                <button type="button" class="filtro-btn" data-liga="Serie A">Serie A</button>
+                <button type="button" class="filtro-btn" data-liga="Bundesliga">Bundesliga</button>
+                <button type="button" class="filtro-btn" data-liga="Ligue 1">Ligue 1</button>
+                <button type="button" class="filtro-btn" data-liga="Brasileirão">Brasileirão</button>
+                <button type="button" class="filtro-btn" data-liga="Liga Argentina">Liga Argentina</button>
+                <button type="button" class="filtro-btn" data-liga="Otras ligas">Otras ligas</button>
             </div>
 
-            <div id="gridProductos" class="productos-grid">
+            <!-- BUSCADOR -->
+            <div class="buscador-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscar" placeholder="Buscar por equipo, liga, país o versión...">
+            </div>
+
+            <!-- GRID DE PRODUCTOS -->
+            <div class="productos-grid" id="gridProductos">
                 <div class="estado-carga">Cargando franelas...</div>
             </div>
         </div>
     </main>
 
-    <!-- CARRITO LATERAL -->
+    <!-- CARRITO DRAWER -->
     <div class="carrito-backdrop" id="carritoBackdrop"></div>
-    <aside class="carrito-drawer" id="carritoDrawer">
+    <aside class="carrito-drawer" id="carritoDrawer" aria-label="Carrito de compras">
         <div class="carrito-header">
-            <h3>Tu Pedido</h3>
-            <button type="button" id="btnCerrarCarrito" class="btn-cerrar" aria-label="Cerrar carrito"><i class="fa-solid fa-xmark"></i></button>
+            <h3>Tu Carrito</h3>
+            <button type="button" class="btn-cerrar" id="btnCerrarCarrito" aria-label="Cerrar carrito">✕</button>
         </div>
         <div class="carrito-items" id="carritoItems">
             <p class="carrito-vacio">Aún no has agregado franelas.</p>
@@ -72,12 +90,13 @@
                 <span>Total estimado:</span>
                 <strong id="carritoTotal">$0.00</strong>
             </div>
-            <button type="button" id="btnEnviarWhatsApp" class="btn-whatsapp">
+            <button type="button" class="btn-whatsapp" id="btnEnviarWhatsApp">
                 <i class="fa-brands fa-whatsapp"></i> Pedir por WhatsApp
             </button>
         </div>
     </aside>
 
+    <!-- FOOTER -->
     <footer class="footer">
         <div class="container footer-content">
             <div>
@@ -85,8 +104,8 @@
                 <p>Franelas de fútbol exclusivas · Perú → Venezuela</p>
             </div>
             <div class="footer-social">
-                <a id="linkInstagram" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @samsportsve</a>
-                <a id="linkWhatsAppFooter" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                <a href="https://www.instagram.com/samsportsve?jplx=MXNzYzg4OGZsaXBkNQ==" target="_blank" rel="noopener" id="linkInstagram"><i class="fa-brands fa-instagram"></i> @samsportsve</a>
+                <a href="https://wa.me/51921602317?text=%C2%A1Hola%20SAM%20SPORTS!%20Quisiera%20informaci%C3%B3n%20sobre%20sus%20franelas." target="_blank" rel="noopener" id="linkWhatsAppFooter"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
                 <a href="admin.html" class="link-admin" title="Panel Admin" aria-label="Panel Admin"><i class="fa-solid fa-lock"></i></a>
             </div>
         </div>
@@ -94,6 +113,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/config.js?v=8"></script>
-    <script src="assets/js/app.js?v=8"></script>
+    <script src="assets/js/app.js?v=12"></script>
 </body>
 </html>

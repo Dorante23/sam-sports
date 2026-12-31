@@ -71,6 +71,20 @@
                         </div>
                     </div>
 
+                    <div class="campo">
+                        <label for="liga">Liga</label>
+                        <select id="liga" required>
+                            <option value="LaLiga">LaLiga (España)</option>
+                            <option value="Premier League">Premier League (Inglaterra)</option>
+                            <option value="Serie A">Serie A (Italia)</option>
+                            <option value="Bundesliga">Bundesliga (Alemania)</option>
+                            <option value="Ligue 1">Ligue 1 (Francia)</option>
+                            <option value="Brasileirão">Brasileirão (Brasil)</option>
+                            <option value="Liga Argentina">Liga Argentina (Argentina)</option>
+                            <option value="Otras ligas">Otras ligas</option>
+                        </select>
+                    </div>
+
                     <div class="fila-dos">
                         <div class="campo">
                             <label for="precio">Precio ($ USD)</label>
@@ -343,7 +357,7 @@
                                 <img src="${miniatura}" alt="${item.nombre}">
                                 <div class="item-admin-info">
                                     <h4>${item.nombre}</h4>
-                                    <p>${item.categoria} · Versión ${item.version} · $${Number(item.precio).toFixed(2)} · ${textoFotos}</p>
+                                    <p>${item.categoria} · ${item.liga || 'Otras ligas'} · Versión ${item.version} · $${Number(item.precio).toFixed(2)} · ${textoFotos}</p>
                                 </div>
                                 <div class="item-admin-acciones">
                                     <button class="btn-icon" type="button" onclick='window.prepararEdicion(${itemSeguro})' title="Editar">
@@ -405,6 +419,7 @@
                     const payload = {
                         nombre: document.getElementById('nombre').value.trim(),
                         categoria: document.getElementById('categoria').value,
+                        liga: document.getElementById('liga').value,
                         version: document.getElementById('version').value,
                         precio: parseFloat(document.getElementById('precio').value),
                         tallas: tallasArray,
@@ -439,6 +454,7 @@
                 formTitulo.textContent = 'Editar Franela';
                 document.getElementById('nombre').value = item.nombre;
                 document.getElementById('categoria').value = item.categoria;
+                document.getElementById('liga').value = item.liga || 'Otras ligas';
                 document.getElementById('version').value = item.version;
                 document.getElementById('precio').value = item.precio;
                 document.getElementById('tallas').value = (item.tallas || []).join(', ');
