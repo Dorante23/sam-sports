@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto | SAM SPORTS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=9">
+    <style>
+        .wa-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.82);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 9999;
+        }
+
+        .wa-modal-backdrop.open {
+            display: flex;
+        }
+
+        .wa-modal {
+            width: 100%;
+            max-width: 390px;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .wa-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .wa-modal-header h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: #f8fafc;
+        }
+
+        .wa-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #1e293b;
+            color: #f8fafc;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .wa-modal-text {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .wa-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .wa-opcion-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-decoration: none;
+            background: #090f1d;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #f8fafc;
+            padding: 13px 14px;
+            border-radius: 12px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .wa-opcion-btn:hover {
+            background: #122033;
+            border-color: #22c55e;
+        }
+
+        .wa-opcion-info strong {
+            display: block;
+            font-size: 0.95rem;
+            color: #f8fafc;
+        }
+
+        .wa-opcion-info span {
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+
+        .wa-opcion-btn i {
+            color: #22c55e;
+            font-size: 1.35rem;
+        }
+
+        .card-hint-wa {
+            display: inline-block;
+            margin-top: 6px;
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .card-hint-ig {
+            display: inline-block;
+            margin-top: 6px;
+            color: #f472b6;
+            font-weight: 600;
+        }
+
+        .btn-card-reset {
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">
+                <img src="assets/img/logo.png" alt="SAM SPORTS" onerror="this.style.display='none'">
+                <span>SAM <em>SPORTS</em></span>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="catalogo.html">Catálogo</a>
+                <a href="envios.html">Envíos Perú-Ven</a>
+                <a href="contacto.html" class="active">Contacto</a>
+            </nav>
+            <div class="nav-actions">
+                <span class="badge-ruta"><i class="fa-solid fa-plane"></i> Perú → Venezuela</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="catalogo envios-main">
+        <div class="container">
+            <div class="section-header envios-header">
+                <h2>CONTACTO DIRECTO</h2>
+            </div>
+
+            <div class="beneficios-grid envios-grid">
+                <a href="#" class="beneficio-card beneficio-card-link btn-card-reset" id="btnCardWhatsApp">
+                    <i class="fa-brands fa-whatsapp icon-whatsapp"></i>
+                    <div>
+                        <h3>WhatsApp</h3>
+                        <p>Elige el número de Venezuela o Perú para consultar tallas, disponibilidad y pedidos.</p>
+                        <small class="card-hint-wa">Toca para elegir número <i class="fa-solid fa-chevron-right"></i></small>
+                    </div>
+                </a>
+
+                <a href="https://www.instagram.com/samsportsve?jplx=MXNzYzg4OGZsaXBkNQ==" target="_blank" rel="noopener" class="beneficio-card beneficio-card-link">
+                    <i class="fa-brands fa-instagram icon-instagram"></i>
+                    <div>
+                        <h3>Instagram · @samsportsve</h3>
+                        <p>Mira los nuevos modelos que van llegando.</p>
+                        <small class="card-hint-ig">Toca aquí para abrir <i class="fa-solid fa-arrow-up-right-from-square"></i></small>
+                    </div>
+                </a>
+
+                <div class="beneficio-card">
+                    <i class="fa-solid fa-plane-departure"></i>
+                    <div>
+                        <h3>Ruta Perú → Venezuela</h3>
+                        <p>Atención directa y envíos con seguimiento hasta tu ciudad.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-btns envios-btns">
+                <a href="catalogo.html" class="btn-primary">Ver Catálogo</a>
+                <a href="envios.html" class="btn-secondary">Información de Envíos</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL SELECTOR DE WHATSAPP -->
+    <div class="wa-modal-backdrop" id="waModal" role="dialog" aria-modal="true" aria-labelledby="waModalTitulo">
+        <div class="wa-modal">
+            <div class="wa-modal-header">
+                <h3 id="waModalTitulo">Elige un número de WhatsApp</h3>
+                <button type="button" class="wa-modal-close" id="btnCerrarWaModal" aria-label="Cerrar">✕</button>
+            </div>
+            <p class="wa-modal-text">Selecciona a cuál línea deseas escribir:</p>
+            <div class="wa-opciones">
+                <a href="https://wa.me/584245861604?text=%C2%A1Hola%20SAM%20SPORTS!%20Quisiera%20informaci%C3%B3n%20sobre%20sus%20franelas." target="_blank" rel="noopener" class="wa-opcion-btn">
+                    <div class="wa-opcion-info">
+                        <strong>Venezuela</strong>
+                        <span>+58 424-5861604</span>
+                    </div>
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <a href="https://wa.me/51921602317?text=%C2%A1Hola%20SAM%20SPORTS!%20Quisiera%20informaci%C3%B3n%20sobre%20sus%20franelas." target="_blank" rel="noopener" class="wa-opcion-btn">
+                    <div class="wa-opcion-info">
+                        <strong>Perú</strong>
+                        <span>+51 921 602 317</span>
+                    </div>
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <h3 class="footer-logo">SAM <span>SPORTS</span></h3>
+                <p>Franelas de fútbol exclusivas · Perú → Venezuela</p>
+            </div>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/samsportsve?jplx=MXNzYzg4OGZsaXBkNQ==" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @samsportsve</a>
+                <a href="#" id="btnFooterWhatsApp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                <a href="admin.html" class="link-admin" title="Panel Admin" aria-label="Panel Admin"><i class="fa-solid fa-lock"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const waModal = document.getElementById('waModal');
+            const btnCardWhatsApp = document.getElementById('btnCardWhatsApp');
+            const btnFooterWhatsApp = document.getElementById('btnFooterWhatsApp');
+            const btnCerrarWaModal = document.getElementById('btnCerrarWaModal');
+
+            function abrirModal(e) {
+                if (e) e.preventDefault();
+                waModal.classList.add('open');
+            }
+
+            function cerrarModal() {
+                waModal.classList.remove('open');
+            }
+
+            if (btnCardWhatsApp) btnCardWhatsApp.addEventListener('click', abrirModal);
+            if (btnFooterWhatsApp) btnFooterWhatsApp.addEventListener('click', abrirModal);
+            if (btnCerrarWaModal) btnCerrarWaModal.addEventListener('click', cerrarModal);
+
+            waModal.addEventListener('click', (e) => {
+                if (e.target === waModal) cerrarModal();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && waModal.classList.contains('open')) {
+                    cerrarModal();
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

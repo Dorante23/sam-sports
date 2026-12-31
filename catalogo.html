@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo | SAM SPORTS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css?v=7"></head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">
+                <img src="assets/img/logo.png" alt="SAM SPORTS" onerror="this.style.display='none'">
+                <span>SAM <em>SPORTS</em></span>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="catalogo.html" class="active">Catálogo</a>
+                <a href="envios.html">Envíos Perú-Ven</a>
+                <a href="contacto.html">Contacto</a>
+            </nav>
+            <div class="nav-actions">
+                <span class="badge-ruta"><i class="fa-solid fa-plane"></i> Perú → Venezuela</span>
+                <button type="button" class="btn-carrito" id="btnAbrirCarrito" aria-label="Abrir carrito">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="contadorCarrito">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="catalogo">
+        <div class="container">
+            <div class="section-header">
+                <h2>CATÁLOGO EXCLUSIVO</h2>
+                <div class="filtros" id="filtrosCategoria">
+                    <button type="button" class="filtro-btn active" data-categoria="Todas">Todas</button>
+                    <button type="button" class="filtro-btn" data-categoria="Clubes">Clubes</button>
+                    <button type="button" class="filtro-btn" data-categoria="Selecciones">Selecciones</button>
+                    <button type="button" class="filtro-btn" data-categoria="Vinotinto">Vinotinto</button>
+                    <button type="button" class="filtro-btn" data-categoria="Retro">Retro</button>
+                </div>
+            </div>
+
+            <div class="buscador-box buscador-catalogo">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscar" placeholder="Buscar equipo, selección o versión...">
+            </div>
+
+            <div id="gridProductos" class="productos-grid">
+                <div class="estado-carga">Cargando franelas...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CARRITO LATERAL -->
+    <div class="carrito-backdrop" id="carritoBackdrop"></div>
+    <aside class="carrito-drawer" id="carritoDrawer">
+        <div class="carrito-header">
+            <h3>Tu Pedido</h3>
+            <button type="button" id="btnCerrarCarrito" class="btn-cerrar" aria-label="Cerrar carrito"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="carrito-items" id="carritoItems">
+            <p class="carrito-vacio">Aún no has agregado franelas.</p>
+        </div>
+        <div class="carrito-footer">
+            <div class="carrito-total">
+                <span>Total estimado:</span>
+                <strong id="carritoTotal">$0.00</strong>
+            </div>
+            <button type="button" id="btnEnviarWhatsApp" class="btn-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> Pedir por WhatsApp
+            </button>
+        </div>
+    </aside>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <h3 class="footer-logo">SAM <span>SPORTS</span></h3>
+                <p>Franelas de fútbol exclusivas · Perú → Venezuela</p>
+            </div>
+            <div class="footer-social">
+                <a id="linkInstagram" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @samsportsve</a>
+                <a id="linkWhatsAppFooter" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                <a href="admin.html" class="link-admin" title="Panel Admin" aria-label="Panel Admin"><i class="fa-solid fa-lock"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/config.js?v=8"></script>
+    <script src="assets/js/app.js?v=8"></script>
+</body>
+</html>

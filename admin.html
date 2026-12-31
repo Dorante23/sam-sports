@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | SAM SPORTS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/admin.css?v=3">
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="loginScreen" class="login-overlay">
+        <div class="login-card">
+            <h1>SAM <span>SPORTS</span></h1>
+            <p>Panel de administración protegido</p>
+            <div class="campo">
+                <label for="inputClave">Contraseña</label>
+                <input type="password" id="inputClave" placeholder="Ingresa la clave" autocomplete="current-password">
+            </div>
+            <p id="loginError" class="texto-error" style="display:none;">Contraseña incorrecta.</p>
+            <button type="button" id="btnEntrar" class="btn-primary">
+                <i class="fa-solid fa-lock-open"></i> Entrar al Panel
+            </button>
+            <a href="index.html" class="link-volver-inicio">← Volver a la tienda</a>
+        </div>
+    </div>
+
+    <!-- CONTENIDO DEL PANEL -->
+    <div id="adminApp" style="display:none;">
+        <header class="admin-header">
+            <div class="container header-content">
+                <h1>SAM <span>SPORTS</span> · PANEL ADMIN</h1>
+                <div class="header-btns">
+                    <a href="catalogo.html" class="btn-volver"><i class="fa-solid fa-store"></i> Ver Tienda</a>
+                    <button id="btnSalir" class="btn-salir" type="button"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container admin-grid">
+            <section class="panel-card">
+                <h2 id="formTitulo">Subir Nueva Franela</h2>
+                <form id="formFranela">
+                    <input type="hidden" id="franelaId">
+
+                    <div class="campo">
+                        <label for="nombre">Nombre de la franela</label>
+                        <input type="text" id="nombre" placeholder="Ej: Real Madrid 24/25 Local" required>
+                    </div>
+
+                    <div class="fila-dos">
+                        <div class="campo">
+                            <label for="categoria">Categoría</label>
+                            <select id="categoria" required>
+                                <option value="Clubes">Clubes</option>
+                                <option value="Selecciones">Selecciones</option>
+                                <option value="Vinotinto">Vinotinto</option>
+                                <option value="Retro">Retro</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="version">Versión</label>
+                            <select id="version" required>
+                                <option value="Fan">Fan</option>
+                                <option value="Player">Player</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fila-dos">
+                        <div class="campo">
+                            <label for="precio">Precio ($ USD)</label>
+                            <input type="number" id="precio" step="0.01" min="1" placeholder="35.00" required>
+                        </div>
+                        <div class="campo">
+                            <label for="tallas">Tallas (separadas por coma)</label>
+                            <input type="text" id="tallas" value="S, M, L, XL" required>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="imagen">Fotos de la franela (puedes elegir varias o agregar de una en una)</label>
+                        <input type="file" id="imagen" accept="image/*" multiple>
+                        <small id="contadorFotosSeleccionadas">Puedes abrir el selector varias veces; las fotos se van <strong>acumulando</strong> abajo.</small>
+                        <div id="previewFotosActuales" class="preview-fotos-actuales"></div>
+                    </div>
+
+                    <div class="campo checkbox-campo">
+                        <label><input type="checkbox" id="stock" checked> Disponible en stock</label>
+                    </div>
+
+                    <div class="form-btns">
+                        <button type="submit" id="btnGuardar" class="btn-primary">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Guardar Franela
+                        </button>
+                        <button type="button" id="btnCancelar" class="btn-secondary" style="display:none;">Cancelar edición</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel-card">
+                <h2>Inventario en Supabase</h2>
+                <div id="listaAdmin" class="lista-admin">
+                    <p class="texto-muted">Cargando inventario...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/config.js?v=8"></script>
+
+    <script>
+        (function () {
+            const ADMIN_PASSWORD = 'samsports2026';
+            const SESION_TIMEOUT_MS = 15 * 60 * 1000;
+            const BUCKET_NAME = (window.TIENDA_CONFIG && window.TIENDA_CONFIG.bucketImagenes) ? window.TIENDA_CONFIG.bucketImagenes : 'camisas';
+
+            const FALLBACK_URL = 'https://ctnpujtclfenuvapwzeb.supabase.co';
+            const FALLBACK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bnB1anRjbGZlbnV2YXB3emViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Nzg0ODAsImV4cCI6MjExNDI1NDQ4MH0.a361eCkY9XTBYwCEk04NG4t3bPx72aX3U9zY2L0OG4U';
+
+            let supabaseClient = null;
+            function obtenerDb() {
+                if (supabaseClient) return supabaseClient;
+                if (window.db) {
+                    supabaseClient = window.db;
+                    return supabaseClient;
+                }
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(
+                        window.SUPABASE_URL || FALLBACK_URL,
+                        window.SUPABASE_ANON_KEY || FALLBACK_KEY
+                    );
+                    return supabaseClient;
+                }
+                return null;
+            }
+
+            function normalizarImagenes(raw, fallbackUrl) {
+                if (Array.isArray(raw)) {
+                    const limpias = raw.filter(u => typeof u === 'string' && u.startsWith('http'));
+                    if (limpias.length > 0) return limpias;
+                } else if (typeof raw === 'string' && raw.trim() !== '') {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            const limpias = parsed.filter(u => typeof u === 'string' && u.startsWith('http'));
+                            if (limpias.length > 0) return limpias;
+                        }
+                    } catch (_) {
+                        if (raw.startsWith('http')) return [raw];
+                    }
+                }
+                return (typeof fallbackUrl === 'string' && fallbackUrl.startsWith('http')) ? [fallbackUrl] : [];
+            }
+
+            const loginScreen = document.getElementById('loginScreen');
+            const adminApp = document.getElementById('adminApp');
+            const inputClave = document.getElementById('inputClave');
+            const btnEntrar = document.getElementById('btnEntrar');
+            const loginError = document.getElementById('loginError');
+            const btnSalir = document.getElementById('btnSalir');
+
+            const form = document.getElementById('formFranela');
+            const listaAdmin = document.getElementById('listaAdmin');
+            const formTitulo = document.getElementById('formTitulo');
+            const btnGuardar = document.getElementById('btnGuardar');
+            const btnCancelar = document.getElementById('btnCancelar');
+            const inputImagen = document.getElementById('imagen');
+            const previewFotosActuales = document.getElementById('previewFotosActuales');
+            const contadorFotosSeleccionadas = document.getElementById('contadorFotosSeleccionadas');
+
+            let editandoId = null;
+            let imagenesActuales = [];
+            let archivosNuevos = [];
+            let timerInactividad = null;
+
+            function cerrarSesion() {
+                sessionStorage.removeItem('sam_admin_auth');
+                sessionStorage.removeItem('sam_admin_last_active');
+                if (timerInactividad) clearTimeout(timerInactividad);
+                loginScreen.style.display = 'flex';
+                adminApp.style.display = 'none';
+                inputClave.value = '';
+            }
+
+            function registrarActividad() {
+                if (sessionStorage.getItem('sam_admin_auth') !== 'true') return;
+                sessionStorage.setItem('sam_admin_last_active', String(Date.now()));
+                if (timerInactividad) clearTimeout(timerInactividad);
+                timerInactividad = setTimeout(() => {
+                    cerrarSesion();
+                    alert('Tu sesión de administrador se cerró por inactividad.');
+                }, SESION_TIMEOUT_MS);
+            }
+
+            ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(evt => {
+                document.addEventListener(evt, registrarActividad, { passive: true });
+            });
+
+            inputImagen.addEventListener('change', function () {
+                const seleccionados = Array.from(this.files || []);
+                if (seleccionados.length > 0) {
+                    seleccionados.forEach(file => {
+                        archivosNuevos.push({
+                            file: file,
+                            previewUrl: URL.createObjectURL(file)
+                        });
+                    });
+                    this.value = '';
+                    renderizarPreviewFotos();
+                }
+            });
+
+            function renderizarPreviewFotos() {
+                if (!previewFotosActuales) return;
+                const total = imagenesActuales.length + archivosNuevos.length;
+
+                if (contadorFotosSeleccionadas) {
+                    contadorFotosSeleccionadas.innerHTML = total === 0
+                        ? 'Puedes abrir el selector varias veces; las fotos se van <strong>acumulando</strong> abajo.'
+                        : `<strong>${total} ${total === 1 ? 'foto lista' : 'fotos listas'}</strong> (${imagenesActuales.length} guardadas, ${archivosNuevos.length} nuevas por subir).`;
+                }
+
+                if (total === 0) {
+                    previewFotosActuales.innerHTML = '';
+                    return;
+                }
+
+                const htmlGuardadas = imagenesActuales.map((url, idx) => `
+                    <div class="preview-foto-item">
+                        <img src="${url}" alt="Guardada ${idx + 1}">
+                        <button type="button" class="btn-quitar-foto" onclick="window.quitarFotoActual(${idx})" title="Quitar esta foto">×</button>
+                    </div>
+                `).join('');
+
+                const htmlNuevas = archivosNuevos.map((obj, idx) => `
+                    <div class="preview-foto-item">
+                        <img src="${obj.previewUrl}" alt="Nueva ${idx + 1}">
+                        <button type="button" class="btn-quitar-foto" onclick="window.quitarArchivoNuevo(${idx})" title="Quitar esta foto">×</button>
+                    </div>
+                `).join('');
+
+                previewFotosActuales.innerHTML = htmlGuardadas + htmlNuevas;
+            }
+
+            window.quitarFotoActual = function (idx) {
+                imagenesActuales.splice(idx, 1);
+                renderizarPreviewFotos();
+            };
+
+            window.quitarArchivoNuevo = function (idx) {
+                if (archivosNuevos[idx] && archivosNuevos[idx].previewUrl) {
+                    URL.revokeObjectURL(archivosNuevos[idx].previewUrl);
+                }
+                archivosNuevos.splice(idx, 1);
+                renderizarPreviewFotos();
+            };
+
+            function limpiarArchivosNuevos() {
+                archivosNuevos.forEach(obj => {
+                    if (obj.previewUrl) URL.revokeObjectURL(obj.previewUrl);
+                });
+                archivosNuevos = [];
+            }
+
+            function verificarSesion() {
+                const auth = sessionStorage.getItem('sam_admin_auth') === 'true';
+                const lastActive = parseInt(sessionStorage.getItem('sam_admin_last_active') || '0', 10);
+                const expirada = lastActive && (Date.now() - lastActive > SESION_TIMEOUT_MS);
+
+                if (auth && !expirada) {
+                    loginScreen.style.display = 'none';
+                    adminApp.style.display = 'block';
+                    registrarActividad();
+                    cargarInventario();
+                } else {
+                    cerrarSesion();
+                }
+            }
+
+            function intentarLogin() {
+                if (inputClave.value.trim() === ADMIN_PASSWORD) {
+                    sessionStorage.setItem('sam_admin_auth', 'true');
+                    sessionStorage.setItem('sam_admin_last_active', String(Date.now()));
+                    loginError.style.display = 'none';
+                    inputClave.value = '';
+                    verificarSesion();
+                } else {
+                    loginError.style.display = 'block';
+                    inputClave.value = '';
+                    inputClave.focus();
+                }
+            }
+
+            btnEntrar.onclick = intentarLogin;
+            inputClave.onkeydown = function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    intentarLogin();
+                }
+            };
+
+            btnSalir.onclick = cerrarSesion;
+
+            async function cargarInventario() {
+                listaAdmin.innerHTML = '<p class="texto-muted">Cargando inventario...</p>';
+
+                const cliente = obtenerDb();
+                if (!cliente) {
+                    listaAdmin.innerHTML = '<p class="texto-error">Error: No cargó la librería de Supabase desde internet.</p>';
+                    return;
+                }
+
+                try {
+                    const { data, error } = await cliente
+                        .from('franelas')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        listaAdmin.innerHTML = '<p class="texto-error">Error de Supabase: ' + error.message + '</p>';
+                        return;
+                    }
+
+                    if (!data || data.length === 0) {
+                        listaAdmin.innerHTML = '<p class="texto-muted">Aún no has subido ninguna franela.</p>';
+                        return;
+                    }
+
+                    listaAdmin.innerHTML = data.map(item => {
+                        const fotos = normalizarImagenes(item.imagenes, item.imagen_url);
+                        const miniatura = fotos[0] || 'assets/img/logo.png';
+                        const textoFotos = fotos.length === 1 ? '1 foto' : `${fotos.length} fotos`;
+                        const itemSeguro = JSON.stringify(item).replace(/'/g, "&#39;");
+
+                        return `
+                            <div class="item-admin">
+                                <img src="${miniatura}" alt="${item.nombre}">
+                                <div class="item-admin-info">
+                                    <h4>${item.nombre}</h4>
+                                    <p>${item.categoria} · Versión ${item.version} · $${Number(item.precio).toFixed(2)} · ${textoFotos}</p>
+                                </div>
+                                <div class="item-admin-acciones">
+                                    <button class="btn-icon" type="button" onclick='window.prepararEdicion(${itemSeguro})' title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn-icon borrar" type="button" onclick="window.eliminarFranela('${item.id}')" title="Eliminar">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (err) {
+                    listaAdmin.innerHTML = '<p class="texto-error">Error inesperado: ' + err.message + '</p>';
+                }
+            }
+
+            async function subirImagen(archivo, cliente) {
+                const ext = archivo.name.split('.').pop();
+                const nombreArchivo = `franela_${Date.now()}_${Math.floor(Math.random() * 1000)}.${ext}`;
+
+                const { error: uploadError } = await cliente.storage
+                    .from(BUCKET_NAME)
+                    .upload(nombreArchivo, archivo);
+
+                if (uploadError) throw uploadError;
+
+                const { data } = cliente.storage
+                    .from(BUCKET_NAME)
+                    .getPublicUrl(nombreArchivo);
+
+                return data.publicUrl;
+            }
+
+            form.onsubmit = async function (e) {
+                e.preventDefault();
+                const cliente = obtenerDb();
+                if (!cliente) {
+                    alert('No hay conexión con Supabase.');
+                    return;
+                }
+
+                btnGuardar.disabled = true;
+                btnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo y guardando...';
+
+                try {
+                    const urlsImagenes = [...imagenesActuales];
+
+                    for (const obj of archivosNuevos) {
+                        const url = await subirImagen(obj.file, cliente);
+                        urlsImagenes.push(url);
+                    }
+
+                    const tallasArray = document.getElementById('tallas').value
+                        .split(',')
+                        .map(t => t.trim().toUpperCase())
+                        .filter(Boolean);
+
+                    const payload = {
+                        nombre: document.getElementById('nombre').value.trim(),
+                        categoria: document.getElementById('categoria').value,
+                        version: document.getElementById('version').value,
+                        precio: parseFloat(document.getElementById('precio').value),
+                        tallas: tallasArray,
+                        imagen_url: urlsImagenes[0] || '',
+                        imagenes: urlsImagenes,
+                        stock: document.getElementById('stock').checked
+                    };
+
+                    let error;
+                    if (editandoId) {
+                        ({ error } = await cliente.from('franelas').update(payload).eq('id', editandoId));
+                    } else {
+                        ({ error } = await cliente.from('franelas').insert([payload]));
+                    }
+
+                    if (error) throw error;
+
+                    resetearFormulario();
+                    cargarInventario();
+                } catch (err) {
+                    alert('Error al guardar: ' + (err.message || err));
+                } finally {
+                    btnGuardar.disabled = false;
+                    btnGuardar.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Guardar Franela';
+                }
+            };
+
+            window.prepararEdicion = function (item) {
+                editandoId = item.id;
+                imagenesActuales = normalizarImagenes(item.imagenes, item.imagen_url);
+                limpiarArchivosNuevos();
+                formTitulo.textContent = 'Editar Franela';
+                document.getElementById('nombre').value = item.nombre;
+                document.getElementById('categoria').value = item.categoria;
+                document.getElementById('version').value = item.version;
+                document.getElementById('precio').value = item.precio;
+                document.getElementById('tallas').value = (item.tallas || []).join(', ');
+                document.getElementById('stock').checked = item.stock;
+                inputImagen.value = '';
+                btnCancelar.style.display = 'inline-block';
+                renderizarPreviewFotos();
+            };
+
+            function resetearFormulario() {
+                form.reset();
+                editandoId = null;
+                imagenesActuales = [];
+                limpiarArchivosNuevos();
+                formTitulo.textContent = 'Subir Nueva Franela';
+                btnCancelar.style.display = 'none';
+                renderizarPreviewFotos();
+            }
+
+            window.eliminarFranela = async function (id) {
+                if (!confirm('¿Seguro que deseas eliminar esta franela?')) return;
+                const cliente = obtenerDb();
+                const { error } = await cliente.from('franelas').delete().eq('id', id);
+                if (error) {
+                    alert('Error al eliminar: ' + error.message);
+                    return;
+                }
+                cargarInventario();
+            };
+
+            btnCancelar.onclick = resetearFormulario;
+
+            verificarSesion();
+        })();
+    </script>
+</body>
+</html>
